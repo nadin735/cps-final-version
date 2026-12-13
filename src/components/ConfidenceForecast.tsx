@@ -19,6 +19,8 @@ export default function ConfidenceForecast({ tasks, t }: Props) {
   // run instead of displaying stale numbers as if they were current.
   useEffect(() => {
     setResult(null)
+    const id = setTimeout(() => setResult(runMonteCarloForecast(tasks, 2000)), 50)
+    return () => clearTimeout(id)
   }, [tasks])
 
   const run = () => {

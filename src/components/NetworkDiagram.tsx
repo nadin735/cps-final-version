@@ -65,8 +65,8 @@ export default function NetworkDiagram({ tasks, cpm, selectedId, onSelect, t, rt
   const criticalSet = new Set(cpm.criticalPath)
 
   return (
-    <div className="overflow-auto rounded-lg border border-edge bg-surface2 shadow-panel scanlines p-6" dir="ltr">
-      <svg width={width + 40} height={height + 40} className="min-w-full">
+    <div className="overflow-hidden rounded-lg border border-edge bg-surface2 shadow-panel scanlines p-3" dir="ltr">
+      <svg viewBox={`0 0 ${width + 40} ${height + 40}`} width="100%" style={{ maxHeight: 460 }} preserveAspectRatio="xMidYMid meet">
         <g transform="translate(20,20)">
           {/* edges */}
           {tasks.map((task) =>

@@ -36,7 +36,7 @@ export default function ProjectResultScreen({ project, allProjects, rtl, lang, o
   const [showAddPdf, setShowAddPdf] = useState(false)
   const [dirty, setDirty] = useState(false)
   const [pendingDeleteTaskId, setPendingDeleteTaskId] = useState<string | null>(null)
-  const [analysisRun, setAnalysisRun] = useState(false)
+  const [analysisRun, setAnalysisRun] = useState(true)
 
   const cpm = useMemo(() => computeCPM(tasks), [tasks])
   const analysis = useMemo(() => (analysisRun ? buildAnalysis(tasks, cpm, t, lang) : null), [analysisRun, tasks, cpm, t, lang])
@@ -117,25 +117,31 @@ export default function ProjectResultScreen({ project, allProjects, rtl, lang, o
         </div>
       ) : (
         <>
-          {/* stat cards */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
-            <div className="border border-edge bg-surface2 rounded-lg p-4">
-              <p className="text-[10px] font-mono text-ink3 uppercase tracking-wide">{t.statDuration}</p>
-              <p className="font-mono text-2xl font-bold text-ink mt-1">{cpm.projectDuration} <span className="text-sm font-normal text-ink3">{t.days}</span></p>
+          {/* stat strip */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-6 mb-8">
+            <div className="border-t-[3px] border-[#e8c547] pt-3">
+              <p className="text-[11px] font-mono text-ink3 uppercase tracking-wide">{t.statDuration}</p>
+              <p className="font-display text-5xl font-bold text-ink mt-1">{cpm.projectDuration}<span className="text-base font-normal text-ink3 ml-2">{t.days}</span></p>
             </div>
-            <div className="border border-edge bg-surface2 rounded-lg p-4">
-              <p className="text-[10px] font-mono text-ink3 uppercase tracking-wide">{t.statCritical}</p>
-              <p className="font-mono text-2xl font-bold text-ink mt-1">{criticalTasks.length}<span className="text-sm font-normal text-ink3">/{tasks.length}</span></p>
+            <div className="border-t-[3px] border-[#ff7a3d] pt-3">
+              <p className="text-[11px] font-mono text-ink3 uppercase tracking-wide">{t.statCritical}</p>
+              <p className="font-display text-5xl font-bold text-[#ff7a3d] mt-1">{criticalTasks.length}<span className="text-base font-normal text-ink3 ml-1">/{tasks.length}</span></p>
             </div>
-            <div className="border border-edge bg-surface2 rounded-lg p-4">
-              <p className="text-[10px] font-mono text-ink3 uppercase tracking-wide">{t.statFloat}</p>
-              <p className="font-mono text-2xl font-bold text-ink mt-1">{totalFloat} <span className="text-sm font-normal text-ink3">{t.days}</span></p>
+            <div className="border-t-[3px] border-[#3fb6a8] pt-3">
+              <p className="text-[11px] font-mono text-ink3 uppercase tracking-wide">{t.statFloat}</p>
+              <p className="font-display text-5xl font-bold text-[#3fb6a8] mt-1">{totalFloat}<span className="text-base font-normal text-ink3 ml-2">{t.days}</span></p>
             </div>
-            <div className="border border-edge bg-surface2 rounded-lg p-4">
-              <p className="text-[10px] font-mono text-ink3 uppercase tracking-wide">{t.statBottleneck}</p>
-              <p className="font-mono text-lg font-bold text-gold-400 mt-1 truncate">{bottleneck?.name ?? '—'}</p>
-              <p className="text-xs text-ink3 font-mono">{bottleneck?.duration ?? 0} {t.days}</p>
+            <div className="border-t-[3px] border-[#7aa7e8] pt-3">
+              <p className="text-[11px] font-mono text-ink3 uppercase tracking-wide">{t.statBottleneck}</p>
+              <p className="font-display text-2xl font-bold text-ink mt-2 leading-tight">{bottleneck?.name ?? '—'}</p>
+              <p className="text-xs text-ink3 font-mono mt-1">{bottleneck?.duration ?? 0} {t.days}</p>
             </div>
+          </div>
+
+          {/* critical path network first: the picture that explains the result */}
+          <div className="grid gap-6 mb-8 no-print">
+            <NetworkDiagram tasks={tasks} cpm={cpm} selectedId={selectedId} onSelect={setSelectedId} t={t} rtl={rtl} />
+            <WhatIfPanel tasks={tasks} baseProjectDuration={cpm.projectDuration} onApply={handleApplyWhatIf} t={t} />
           </div>
 
           {/* info banner */}
@@ -295,13 +301,6 @@ export default function ProjectResultScreen({ project, allProjects, rtl, lang, o
         ← {t.backToPortfolio}
       </button>
 
-      {/* supplementary detail: network diagram + what-if + table */}
-      {!cpm.hasCycle && tasks.length > 0 && (
-        <div className="grid lg:grid-cols-[1fr_320px] gap-6 mb-6 no-print">
-          <NetworkDiagram tasks={tasks} cpm={cpm} selectedId={selectedId} onSelect={setSelectedId} t={t} rtl={rtl} />
-          <WhatIfPanel tasks={tasks} baseProjectDuration={cpm.projectDuration} onApply={handleApplyWhatIf} t={t} />
-        </div>
-      )}
 
       <div className="border border-edge bg-surface2 rounded-lg p-4">
         <TaskTable
