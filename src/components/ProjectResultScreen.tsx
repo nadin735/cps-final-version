@@ -103,7 +103,7 @@ export default function ProjectResultScreen({ project, allProjects, rtl, lang, o
       </div>
 
       <p className="text-xs font-mono text-ink3 uppercase tracking-wide mb-1">
-        {t.durationLabel}: {cpm.hasCycle ? '—' : `${cpm.projectDuration} ${t.days}`}
+        {t.durationLabel}: {cpm.hasCycle ? '–' : `${cpm.projectDuration} ${t.days}`}
       </p>
       <div className="flex items-start justify-between gap-3 flex-wrap mb-2">
         <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink">{project.name}</h2>
@@ -133,7 +133,7 @@ export default function ProjectResultScreen({ project, allProjects, rtl, lang, o
             </div>
             <div className="border-t-[3px] border-[#7aa7e8] pt-3">
               <p className="text-[11px] font-mono text-ink3 uppercase tracking-wide">{t.statBottleneck}</p>
-              <p className="font-display text-2xl font-bold text-ink mt-2 leading-tight">{bottleneck?.name ?? '—'}</p>
+              <p className="font-display text-2xl font-bold text-ink mt-2 leading-tight">{bottleneck?.name ?? '–'}</p>
               <p className="text-xs text-ink3 font-mono mt-1">{bottleneck?.duration ?? 0} {t.days}</p>
             </div>
           </div>

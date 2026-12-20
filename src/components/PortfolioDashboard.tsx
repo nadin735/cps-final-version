@@ -19,7 +19,7 @@ type SortDir = 'asc' | 'desc'
 
 function Sparkline({ tasks }: { tasks: Project['tasks'] }) {
   const cpm = computeCPM(tasks)
-  if (cpm.hasCycle || tasks.length === 0) return <span className="text-ink3 text-xs">—</span>
+  if (cpm.hasCycle || tasks.length === 0) return <span className="text-ink3 text-xs">–</span>
   const points = tasks
     .map((task) => cpm.results[task.id]?.ef ?? 0)
     .sort((a, b) => a - b)
@@ -213,7 +213,7 @@ export default function PortfolioDashboard({ projects, onOpen, onAdd, onDemo, on
               >
                 <span className="font-display font-medium text-ink truncate">{p.name}</span>
                 <StatusBadge tasks={p.tasks} cpm={cpm} t={t} />
-                <span className="font-mono text-sm text-ink">{cpm.hasCycle ? '—' : `${cpm.projectDuration} ${t.days}`}</span>
+                <span className="font-mono text-sm text-ink">{cpm.hasCycle ? '–' : `${cpm.projectDuration} ${t.days}`}</span>
                 <span className="font-mono text-sm text-ink">
                   {criticalCount}/{p.tasks.length}
                 </span>
