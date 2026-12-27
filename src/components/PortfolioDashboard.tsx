@@ -193,7 +193,7 @@ export default function PortfolioDashboard({ projects, onOpen, onAdd, onDemo, on
           )}
 
           <div className="border border-edge rounded-lg overflow-hidden">
-            <div className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr_auto] gap-3 px-4 py-2.5 border-b border-edge text-[10px] font-mono uppercase tracking-wide text-ink3">
+            <div className="hidden sm:grid sm:grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr_auto] gap-3 px-4 py-2.5 border-b border-edge text-[10px] font-mono uppercase tracking-wide text-ink3">
               <SortHeader label={t.colProject} active={sortKey === 'name'} dir={sortDir} onClick={() => toggleSort('name')} />
               <span>{t.colStatus}</span>
               <SortHeader label={t.colDuration} active={sortKey === 'duration'} dir={sortDir} onClick={() => toggleSort('duration')} />
@@ -209,15 +209,16 @@ export default function PortfolioDashboard({ projects, onOpen, onAdd, onDemo, on
               <div
                 key={p.id}
                 onClick={() => onOpen(p.id)}
-                className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr_auto] gap-3 px-4 py-3.5 border-b border-edge items-center cursor-pointer hover:bg-surface2/60 transition-colors"
+                className="grid grid-cols-3 sm:grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr_auto] gap-3 px-4 py-3.5 border-b border-edge items-center cursor-pointer hover:bg-surface2/60 transition-colors"
               >
-                <span className="font-display font-medium text-ink truncate">{p.name}</span>
+                <span className="col-span-2 sm:col-span-1 font-display font-medium text-ink sm:truncate">{p.name}</span>
                 <StatusBadge tasks={p.tasks} cpm={cpm} t={t} />
-                <span className="font-mono text-sm text-ink">{cpm.hasCycle ? '–' : `${cpm.projectDuration} ${t.days}`}</span>
+                <span className="font-mono text-sm text-ink"><span className="sm:hidden block text-[10px] uppercase tracking-wide text-ink3">{t.colDuration}</span>{cpm.hasCycle ? '–' : `${cpm.projectDuration} ${t.days}`}</span>
                 <span className="font-mono text-sm text-ink">
+                  <span className="sm:hidden block text-[10px] uppercase tracking-wide text-ink3">{t.colCritical}</span>
                   {criticalCount}/{p.tasks.length}
                 </span>
-                <span className="font-mono text-sm text-ink">{p.tasks.length}</span>
+                <span className="font-mono text-sm text-ink"><span className="sm:hidden block text-[10px] uppercase tracking-wide text-ink3">{t.colTasks}</span>{p.tasks.length}</span>
                 <Sparkline tasks={p.tasks} />
                 <div className="flex items-center gap-3 justify-end">
                   <button

@@ -95,6 +95,15 @@ export default function App() {
     setProjects(next)
   }
 
+  // Links from the suite page use ?demo=1: show the example only if nothing is stored yet.
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    if (url.searchParams.get('demo') !== '1') return
+    url.searchParams.delete('demo')
+    window.history.replaceState(null, '', url)
+    if (projects.length === 0) handleLoadDemo()
+  }, [])
+
   const handleWipe = () => {
     deleteAllLocalData()
     setProjects([])
