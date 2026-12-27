@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import type { Project } from '../types'
 import { computeCPM } from '../utils/cpm'
 import { computeSeverity, SEVERITY_COLOR } from '../utils/recommend'
-import { Dict } from '../i18n'
+import { Dict, Lang } from '../i18n'
+import GanttOverview from './GanttOverview'
 import ConfirmDialog from './ConfirmDialog'
 
 interface Props {
@@ -12,6 +13,7 @@ interface Props {
   onDemo: () => void
   onDelete: (id: string) => void
   t: Dict
+  lang: Lang
 }
 
 type SortKey = 'name' | 'duration' | 'critical' | 'tasks' | 'updated'
@@ -82,7 +84,7 @@ export function StatusBadge({ tasks, cpm, t }: { tasks: Project['tasks']; cpm: R
   )
 }
 
-export default function PortfolioDashboard({ projects, onOpen, onAdd, onDemo, onDelete, t }: Props) {
+export default function PortfolioDashboard({ projects, onOpen, onAdd, onDemo, onDelete, t, lang }: Props) {
   const [query, setQuery] = useState('')
   const [sortKey, setSortKey] = useState<SortKey>('updated')
   const [sortDir, setSortDir] = useState<SortDir>('desc')
@@ -182,6 +184,7 @@ export default function PortfolioDashboard({ projects, onOpen, onAdd, onDemo, on
         </div>
       ) : (
         <div>
+          <GanttOverview projects={projects} lang={lang} onOpen={onOpen} />
           {projects.length > 3 && (
             <input
               type="text"

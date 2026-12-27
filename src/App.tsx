@@ -20,9 +20,9 @@ purgeLegacyAccounts()
 
 function readTheme(): 'night' | 'day' {
   try {
-    return (sessionStorage.getItem(THEME_KEY) as 'night' | 'day') ?? 'night'
+    return (sessionStorage.getItem(THEME_KEY) as 'night' | 'day') ?? 'day'
   } catch {
-    return 'night'
+    return 'day'
   }
 }
 
@@ -157,6 +157,7 @@ export default function App() {
           />
         ) : (
           <PortfolioDashboard
+            lang={lang}
             projects={projects}
             onOpen={(id) => setActiveProjectId(id)}
             onAdd={() => setShowAddModal(true)}
