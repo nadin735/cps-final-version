@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import InteractiveGantt from './InteractiveGantt'
 import type { Project, Task } from '../types'
 import { computeCPM } from '../utils/cpm'
 import { buildAnalysis, SEVERITY_COLOR } from '../utils/recommend'
@@ -60,7 +61,7 @@ export default function ProjectResultScreen({ project, allProjects, rtl, lang, o
   const handleSaveTask = (task: Task) => {
     setTasks((prev) => {
       const exists = prev.some((x) => x.id === task.id)
-      return exists ? prev.map((x) => (x.id === task.id ? task : x)) : [...prev, task]
+      return exists ? prev.map((x) => (x.id === task.id ? { ...x, ...task } : x)) : [...prev, task]
     })
     setFormOpen(false)
     setEditing(null)
@@ -118,7 +119,7 @@ export default function ProjectResultScreen({ project, allProjects, rtl, lang, o
       ) : (
         <>
           {/* stat strip */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-6 mb-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 sm:gap-x-8 gap-y-6 mb-8 [&>div]:min-w-0">
             <div className="border-t-[3px] border-[#e8c547] pt-3">
               <p className="text-[11px] font-mono text-ink3 uppercase tracking-wide">{t.statDuration}</p>
               <p className="font-display text-5xl font-bold text-ink mt-1">{cpm.projectDuration}<span className="text-base font-normal text-ink3 ml-2">{t.days}</span></p>
@@ -133,12 +134,19 @@ export default function ProjectResultScreen({ project, allProjects, rtl, lang, o
             </div>
             <div className="border-t-[3px] border-[#7aa7e8] pt-3">
               <p className="text-[11px] font-mono text-ink3 uppercase tracking-wide">{t.statBottleneck}</p>
-              <p className="font-display text-2xl font-bold text-ink mt-2 leading-tight">{bottleneck?.name ?? '–'}</p>
+              <p className="font-display text-lg sm:text-2xl font-bold text-ink mt-2 leading-tight break-words hyphens-auto">{bottleneck?.name ?? '–'}</p>
               <p className="text-xs text-ink3 font-mono mt-1">{bottleneck?.duration ?? 0} {t.days}</p>
             </div>
           </div>
 
-          {/* critical path network first: the picture that explains the result */}
+          <InteractiveGantt
+            tasks={tasks}
+            baseline={project.tasks}
+            lang={lang}
+            onChange={(next) => { setTasks(next); markDirty() }}
+          />
+
+          {/* critical path network: the picture that explains the result */}
           <div className="grid gap-6 mb-8 no-print">
             <NetworkDiagram tasks={tasks} cpm={cpm} selectedId={selectedId} onSelect={setSelectedId} t={t} rtl={rtl} />
             <WhatIfPanel tasks={tasks} baseProjectDuration={cpm.projectDuration} onApply={handleApplyWhatIf} t={t} />
@@ -200,7 +208,7 @@ export default function ProjectResultScreen({ project, allProjects, rtl, lang, o
                 <div className="space-y-3 mb-5">
                   {analysis.tips.map((tip, i) => (
                     <div key={i} className="flex gap-3 text-sm">
-                      <span className="text-gold-400 font-mono shrink-0">{String(i + 1).padStart(2, '0')}</span>
+                      <span className="text-gold-400 shrink-0" aria-hidden="true">↗</span>
                       <span className="text-ink2 leading-relaxed">{tip}</span>
                     </div>
                   ))}
@@ -224,36 +232,6 @@ export default function ProjectResultScreen({ project, allProjects, rtl, lang, o
           {/* Monte Carlo / PERT confidence forecast */}
           <ConfidenceForecast tasks={tasks} t={t} />
 
-          {/* critical path breakdown */}
-          <div className="border border-edge bg-surface2 rounded-lg p-5 mb-6">
-            <h3 className="font-display font-semibold text-ink mb-4">{t.breakdownTitle}</h3>
-            <div className="space-y-4">
-              {[...tasks].sort((a, b) => (cpm.results[a.id]?.es ?? 0) - (cpm.results[b.id]?.es ?? 0)).map((tk) => {
-                const r = cpm.results[tk.id]
-                if (!r) return null
-                const startPct = (r.es / barMax) * 100
-                const widthPct = (tk.duration / barMax) * 100
-                const lfPct = (r.lf / barMax) * 100
-                return (
-                  <div key={tk.id} className="flex items-center gap-4 text-sm">
-                    <span className="w-40 shrink-0 text-ink truncate">{tk.name}</span>
-                    <div className="flex-1 h-2.5 bg-field rounded-full relative">
-                      <div
-                        className="h-full rounded-full absolute"
-                        style={{ left: `${startPct}%`, width: `${Math.max(widthPct, 1.5)}%`, backgroundColor: r.critical ? '#D4AF37' : '#9C9C96' }}
-                      />
-                      {!r.critical && (
-                        <div className="absolute top-[-3px] w-0.5 h-4 bg-ink3" style={{ left: `${lfPct}%` }} />
-                      )}
-                    </div>
-                    <span className="w-24 text-right font-mono text-ink3 text-xs shrink-0">
-                      {r.es}–{r.ef} {t.days}
-                    </span>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
         </>
       )}
 

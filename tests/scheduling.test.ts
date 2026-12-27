@@ -64,3 +64,15 @@ describe('Beschleunigungsplan', () => {
     expect(computeCrashPlan(diamond, 1)!.achievable).toBe(false)
   })
 })
+
+it('a moved task pushes its successors and stays critical', () => {
+  const tasks = [
+    { id: 'a', name: 'A', duration: 3, dependencies: [] },
+    { id: 'b', name: 'B', duration: 2, dependencies: ['a'], lag: 4 },
+  ]
+  const r = computeCPM(tasks)
+  expect(r.projectDuration).toBe(9)
+  expect(r.results.b.es).toBe(7)
+  expect(r.results.a.float).toBe(0)
+  expect(r.criticalPath).toEqual(['a', 'b'])
+})

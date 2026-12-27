@@ -64,8 +64,8 @@ export function computeCPM(tasks: Task[]): CPMOutput {
     const t = byId.get(id)!
     const validDeps = t.dependencies.filter((d) => byId.has(d))
     const start = validDeps.length === 0 ? 0 : Math.max(...validDeps.map((d) => ef.get(d) ?? 0))
-    es.set(id, start)
-    ef.set(id, start + t.duration)
+    es.set(id, start + (t.lag ?? 0))
+    ef.set(id, start + (t.lag ?? 0) + t.duration)
   }
 
   const projectDuration = Math.max(0, ...tasks.map((t) => ef.get(t.id) ?? 0))
@@ -77,7 +77,7 @@ export function computeCPM(tasks: Task[]): CPMOutput {
   for (const id of [...order].reverse()) {
     const t = byId.get(id)!
     const succs = successors.get(id) ?? []
-    const finish = succs.length === 0 ? projectDuration : Math.min(...succs.map((s) => ls.get(s) ?? projectDuration))
+    const finish = succs.length === 0 ? projectDuration : Math.min(...succs.map((s) => (ls.get(s) ?? projectDuration) - (byId.get(s)?.lag ?? 0)))
     lf.set(id, finish)
     ls.set(id, finish - t.duration)
   }
@@ -110,7 +110,7 @@ export function computeCPM(tasks: Task[]): CPMOutput {
   while (cursor) {
     criticalPath.push(cursor)
     const succs = successors.get(cursor) ?? []
-    const nextCritical = succs.find((s) => results[s]?.critical && results[s].es === results[cursor as string].ef)
+    const nextCritical = succs.find((s) => results[s]?.critical && results[s].es === results[cursor as string].ef + (byId.get(s)?.lag ?? 0))
     cursor = nextCritical
   }
 

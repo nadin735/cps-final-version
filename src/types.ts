@@ -3,6 +3,7 @@ export interface Task {
   name: string
   duration: number // in days
   dependencies: string[] // ids of predecessor tasks
+  lag?: number // waiting days after the last predecessor (set by moving a bar)
 }
 
 export interface Project {
